@@ -30,6 +30,10 @@ import malt from "../../assets/Malta.jpg";
 import water from "../../assets/Water.jpg";
 import yam from "../../assets/Yam.jpg";
 import fried from "../../assets/fried.jpg";
+import stew from "../../assets/Rice Stew.jpg";
+import banga from "../../assets/Banga stew.jpg";
+import sauce from "../../assets/Beans Sauce.jpg";
+
 
 export const useAddFood = create(
   persist((set) => ({
@@ -41,7 +45,7 @@ export const useAddFood = create(
         image: white,
         price: 500,
         orderType: "amount",
-        status: "unavailable",
+        status: "available",
       },
 
       {
@@ -111,7 +115,7 @@ export const useAddFood = create(
         image: spagetti,
         price: 200,
         orderType: "amount",
-        status: "unavailable",
+        status: "available",
       },
 
       {
@@ -318,7 +322,37 @@ export const useAddFood = create(
         orderType: "quantity",
         status: "available",
       },
+
+ {
+        id: 31,
+        name: "Rice Stew",
+        category: "Stew",
+        image: stew,
+        status: "available",
+      },
+
+       {
+        id: 32,
+        name: "Banga Stew",
+        category: "Stew",
+        image: banga,
+        status: "available",
+      },
+
+       {
+        id: 33,
+        name: "Ewa Agoyin Sauce",
+        category: "Stew",
+        image: sauce,
+        status: "available",
+      },
+
+
     ],
+
+
+    searchTerm: "",
+    setSearchTerm: (value) => set({searchTerm: value}),
 
     addFood: (food) =>
       set((state) => ({
@@ -349,8 +383,10 @@ export const useAddFood = create(
           food.id == id ? { ...food, status } : food,
         ),
       })),
-  })),
-  {
+  }),
+{
     name: "Add-Food",
   },
+),
+  
 );

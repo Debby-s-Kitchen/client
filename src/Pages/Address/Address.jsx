@@ -64,7 +64,7 @@ const Address = () => {
           </Button>
 
           {!isFormValid && (
-            <p className="text-xs text-gray-400 text-center mt-2">
+            <p className="text-xs text-red-400 text-center mt-2">
               Address and phone number are required.
             </p>
           )}

@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secret keys stay on your computer only
+.env
+.env.local
+
+# Downloaded packages
+node_modules

@@ -9,7 +9,7 @@ export const useDelivery = create(
     persist(
       (set) => ({
 address: null,
-Phone: null,
+phone: null,
 info: null,
      
 
@@ -22,6 +22,7 @@ resetForm: () => {
     set({address: "", phone: "", info: "",})
 }
 
-      }))  
-    )
+      }),
+    { name: "delivery-storage" }
+    ))
 

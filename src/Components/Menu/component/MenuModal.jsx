@@ -12,11 +12,16 @@ const PAIR_CATEGORY = {
 const EXCLUDED_FROM_AMOUNT = ["Protein", "Soup", "Swallow"];
 const MIN_AMOUNT_RULES = [
   { keyword: "spaghetti", min: 200 },
+  { keyword: "spagetti", min: 200 }, 
   { keyword: "beans", min: 200 },
   { keyword: "salad", min: 400 },
 ];
 const MIN_RICE_AMOUNT = 500;
 const EXCLUDED_MIX_SOUPS = ["afang", "vegetable"];
+
+// NEW: dishes that offer a stew choice. Both spellings of spaghetti are listed.
+// To give Jollof or Fried Rice a stew option later, just add "jollof" / "fried".
+const STEW_ELIGIBLE_KEYWORDS = ["white rice", "beans", "spagetti", "spaghetti" , "yam"];
 
 const COMBO_PRICES = {
   3: { 18: 1900, 19: 1900, 20: 2100 },
@@ -26,9 +31,6 @@ const COMBO_PRICES = {
   7: { 18: 1900, 19: 1900, 20: 2100 },
   21: { 18: 1900, 19: 1900, 20: 2100 },
 };
-
-
-
 
 const QuantityStepper = ({ label, value, onChange, min = 1 }) => (
   <div>
@@ -61,12 +63,13 @@ const QuantityStepper = ({ label, value, onChange, min = 1 }) => (
 const MenuModal = ({ isOpen, setIsOpen, product }) => {
   const [amount, setAmount] = useState("");
   const [quantity, setQuantity] = useState(1);
-const MenuData = useAddFood((state) => state.MenuData);
+  const MenuData = useAddFood((state) => state.MenuData);
   const [selectedPairId, setSelectedPairId] = useState("");
   const [selectedProteinId, setSelectedProteinId] = useState("");
   const [proteinQuantity, setProteinQuantity] = useState(1);
   const [selectedExtraSwallowId, setSelectedExtraSwallowId] = useState("");
   const [selectedMixSoupId, setSelectedMixSoupId] = useState("");
+  const [selectedStewId, setSelectedStewId] = useState(""); // NEW: which stew was picked
 
   const isQuantityBased = product.orderType === "quantity";
   const pairCategory = PAIR_CATEGORY[product.category];
@@ -100,6 +103,21 @@ const MenuData = useAddFood((state) => state.MenuData);
   const canAddExtras =
     product.category === "Soup" || product.category === "Swallow";
 
+  // NEW: only amount-based dishes on the eligible list get the stew dropdown
+  const isStewEligible =
+    isAmountBased &&
+    STEW_ELIGIBLE_KEYWORDS.some((keyword) => productName.includes(keyword));
+
+  // NEW: the stews that can be chosen, read from the same store as everything else
+  const stewOptions = isStewEligible
+    ? MenuData.filter((item) => item.category === "Stew")
+    : [];
+
+  // NEW: the full stew item the customer picked (undefined if "No stew")
+  const selectedStew = stewOptions.find(
+    (item) => item.id === Number(selectedStewId),
+  );
+
   const pairOptions = isPaired
     ? MenuData.filter((item) => item.category === pairCategory)
     : [];
@@ -111,20 +129,20 @@ const MenuData = useAddFood((state) => state.MenuData);
   let soupId;
   let swallowId;
   if (product.category === "Soup") {
-    soupId = product.id; 
+    soupId = product.id;
     swallowId = selectedPairItem?.id;
   }
   if (product.category === "Swallow") {
-    soupId = selectedPairItem?.id; 
+    soupId = selectedPairItem?.id;
     swallowId = product.id;
   }
   const canMixSoup = isPaired && pairChosen;
   const mixSoupOptions = canMixSoup
     ? MenuData.filter((item) => {
-        if (item.category !== "Soup") return false; 
-        if (item.id === soupId) return false; 
+        if (item.category !== "Soup") return false;
+        if (item.id === soupId) return false;
         const name = (item.name || "").toLowerCase();
-       
+
         return !EXCLUDED_MIX_SOUPS.some((keyword) => name.includes(keyword));
       })
     : [];
@@ -157,6 +175,7 @@ const MenuData = useAddFood((state) => state.MenuData);
       : isAmountBased
         ? Number(amount) || 0
         : 0;
+
   const handleClick = () => {
     let itemToAdd;
     if (isPaired) {
@@ -221,8 +240,17 @@ const MenuData = useAddFood((state) => state.MenuData);
       }
       itemToAdd = {
         ...product,
+        // NEW: put the stew in the name so it shows in your plate view
+        // (same trick your combo items already use)
+        name: selectedStew
+          ? `${product.name} + ${selectedStew.name}`
+          : product.name,
         cartItemId: crypto.randomUUID(),
         amount: Number(amount),
+        // NEW: also keep the stew as data, for the backend and receipts later
+        stew: selectedStew
+          ? { id: selectedStew.id, name: selectedStew.name }
+          : null,
         extras: null,
       };
     } else {
@@ -232,16 +260,33 @@ const MenuData = useAddFood((state) => state.MenuData);
     addPlate(itemToAdd);
     setIsOpen(false);
     setSelectedPairId("");
-    setSelectedMixSoupId(""); 
+    setSelectedMixSoupId("");
     setSelectedProteinId("");
     setProteinQuantity(1);
     setSelectedExtraSwallowId("");
+    setSelectedStewId(""); // NEW: reset after adding
     setAmount("");
     setQuantity(1);
   };
 
+  const resetForm = () => {
+    setAmount("");
+    setQuantity(1);
+    setSelectedPairId("");
+    setSelectedProteinId("");
+    setProteinQuantity(1);
+    setSelectedExtraSwallowId("");
+    setSelectedMixSoupId("");
+    setSelectedStewId(""); // NEW: reset on close
+  };
+
+  const handleClose = () => {
+    resetForm();
+    setIsOpen(false);
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="How much">
+    <Modal isOpen={isOpen} onClose={handleClose} title="How much">
       {isPaired ? (
         <div>
           <label className="block mb-1 text-sm text-gray-600">
@@ -315,6 +360,35 @@ const MenuData = useAddFood((state) => state.MenuData);
             <p className="mt-1 text-sm text-red-500">
               Please, {product.name} starts from ₦{minAmount}
             </p>
+          )}
+
+          {/* NEW: optional stew dropdown. Hidden if this dish isn't eligible,
+              or if no stew exists in the store (stewOptions is empty). */}
+          {stewOptions.length > 0 && (
+            <div className="mt-4">
+              <label className="block mb-1 text-sm text-gray-600">
+                Add stew (optional)
+              </label>
+
+              <select
+                value={selectedStewId}
+                onChange={(e) => setSelectedStewId(e.target.value)}
+                className="border rounded px-3 py-2 w-full"
+              >
+                <option value="">-- No stew --</option>
+
+                {stewOptions.map((item) => (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                    disabled={item.status === "unavailable"} // can't pick a stew that's off
+                  >
+                    {item.name}
+                    {item.status === "unavailable" ? " (unavailable)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
         </div>
       ) : (
@@ -412,6 +486,14 @@ const MenuData = useAddFood((state) => state.MenuData);
           <p className="text-sm text-gray-500 flex justify-between">
             <span>{product.name}</span>
             <span>₦{Number(amount).toLocaleString()}</span>
+          </p>
+        )}
+
+        {/* NEW: show the chosen stew in the summary (no price, so a dash) */}
+        {selectedStew && (
+          <p className="text-sm text-gray-500 flex justify-between">
+            <span>With {selectedStew.name}</span>
+            <span>—</span>
           </p>
         )}
 

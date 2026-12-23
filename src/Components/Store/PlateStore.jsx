@@ -39,7 +39,7 @@ setTakeawayFee: (value) => set({isTakeawayFeeOn: value}),
 
 
      clearCart: () => {
-        set({ cart: [], isBikeFeeOn: false, isTakeawayFeeOn: false });
+        set({ cart: [], isBikeFEEon: false, isTakeawayFeeOn: false });
       },
 
 
@@ -48,6 +48,13 @@ setTakeawayFee: (value) => set({isTakeawayFeeOn: value}),
     }),
     {
       name: "plate-storage",
+       version: 1,
+
+        migrate: (saved) => ({
+        cart: saved?.cart ?? [],
+        isBikeFeeOn: saved?.isBikeFEEon ?? false, 
+        isTakeawayFeeOn: saved?.isTakeawayFeeOn ?? false,
+      }),
     },
   ),
 );

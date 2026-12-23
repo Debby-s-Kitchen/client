@@ -5,7 +5,7 @@ import Button from "../UI/Button";
 
 
 
-const AuthForm = ({ children, onSubmit, title, buttonText }) => {
+const AuthForm = ({ children, onSubmit, title, buttonText, disabled = false }) => {
 
 
 const navigate = useNavigate();
@@ -50,7 +50,9 @@ const handleDash = () => {
           
           <Button
             type="submit"
-            className="w-full bg-black text-white py-3 rounded-lg"
+            variant="auth"
+            disabled={disabled}
+            className={`w-full bg-black h-10  text-white text-center  rounded-lg`}
           >
             {buttonText}
           </Button>

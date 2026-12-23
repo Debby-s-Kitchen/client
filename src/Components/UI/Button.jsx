@@ -16,7 +16,9 @@ const Button = ({
     primary:
       "bg-[#c57111] hover:bg-[#a35d0e]  disabled:bg-[#a35d0e] h-9 rounded-lg", 
     secondary: 
-      "border bg-[#c57111] rounded-sm border-none hover:bg-gray-300  text-white disabled:bg-[#a35d0e]", 
+      "border bg-[#c57111] rounded-sm border-none hover:bg-gray-300  text-white disabled:bg-[#a35d0e]",
+      auth: 
+      "border bg-black rounded-sm border-none hover:bg-black/50  text-white disabled:bg-black/75", 
     delete:
       "border bg-red-600 rounded-sm border-none hover:bg-red-500  text-white disabled:bg-red-300", 
     outline:

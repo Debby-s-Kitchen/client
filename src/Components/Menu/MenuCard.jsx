@@ -4,6 +4,7 @@ import Modal from "../UI/Modal";
 import MenuModal from "./component/MenuModal";
 import StatusBadge from "../UI/StatusBadge";
 import { usePlateStore } from "../Store/PlateStore";
+import ImgAdvance from "./component/ImgAdvance";
 
 const STATUS_MESSAGES = {
   unavailable: "Sorry, this item is not available for now.",
@@ -12,28 +13,28 @@ const STATUS_MESSAGES = {
 
 const MenuCard = ({ product }) => {
   const [isOpen, setIsOpen] = useState(false);
-
   const [statusMessage, setStatusMessage] = useState("");
   const cart = usePlateStore((state) => state.cart);
   const removeByProductId = usePlateStore((state) => state.removeByProductId);
+
+
+  const isStew = product.category === "Stew";
 
   const isAdded = cart.some(
     (item) => item?.id === product.id || item?.productId === product.id,
   );
 
   const handleClick = () => {
+    if (isStew) return; 
+
     if (isAdded) {
       removeByProductId(product.id);
       return;
     }
 
-    if (product.status === "unavailable") {
-      setStatusMessage(STATUS_MESSAGES.unavailable);
+    if (product.status === "unavailable" || product.status === "few-minutes") {
+      setStatusMessage(STATUS_MESSAGES[product.status]);
       return;
-    }
-
-    if (product.status === "few-minutes") {
-      setStatusMessage(STATUS_MESSAGES["few-minutes"]);
     }
 
     setIsOpen(true);
@@ -41,14 +42,10 @@ const MenuCard = ({ product }) => {
 
   return (
     <div className="rounded-lg p-4 shadow-xxl bg-white w-full">
-      <h2 className="font-semibold text-lg">
+      <div className="font-semibold text-lg">
         <div className="relative">
-          <img
-            src={product.image}
-            alt={product.name}
-            className={`w-full h-52 object-cover rounded ${
-              product.status === "unavailable" ? "opacity-50" : ""
-            }`}
+          <ImgAdvance product={product} 
+          
           />
 
           <div className="absolute top-2 left-2">
@@ -56,22 +53,21 @@ const MenuCard = ({ product }) => {
           </div>
         </div>
 
-        <div className="flex items-center align-middle mt-4  justify-between">
-          <div>
-            {product.name}
+        <div className="flex items-center align-middle mt-4 justify-between">
+          <div>{product.name}</div>
 
-            
-          </div>
-
-          <Button
-            onClick={handleClick}
-            variant={isAdded ? "delete" : "secondary"}
-            className=" px-4 rounded text-white"
-          >
-            {isAdded ? "Delete" : "Order"}
-          </Button>
+          
+          {!isStew && (
+            <Button
+              onClick={handleClick}
+              variant={isAdded ? "delete" : "secondary"}
+              className=" px-4 rounded text-white"
+            >
+              {isAdded ? "Delete" : "Order"}
+            </Button>
+          )}
         </div>
-      </h2>
+      </div>
 
       <Modal
         isOpen={Boolean(statusMessage)}
@@ -88,7 +84,10 @@ const MenuCard = ({ product }) => {
         </Button>
       </Modal>
 
-      <MenuModal isOpen={isOpen} setIsOpen={setIsOpen} product={product} />
+      
+      {!isStew && (
+        <MenuModal isOpen={isOpen} setIsOpen={setIsOpen} product={product} />
+      )}
     </div>
   );
 };

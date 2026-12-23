@@ -6,8 +6,8 @@ const Input = ({
   
   label,
   className,
-  multiline = false, // new: when true, renders <textarea> instead of <input>
-  rows = 4,          // new: only matters for textarea, controls default height
+  multiline = false, 
+  rows = 4,          
 }) => {
   return (
     <div className="flex flex-col gap-1">
